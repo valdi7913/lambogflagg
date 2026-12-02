@@ -77,14 +77,27 @@ type BookData struct {
 
 templ BookPage(d BookData) {
 	@Layout(d.Book.Title) {
+		<p class="crumbs"><a href="/books">{ t(ctx, "Books") }</a></p>
 		<div class="book-detail">
 			<div class="book-detail-cover">
 				@cover(d.Book, "l")
 			</div>
 			<div class="book-detail-body">
-				<p class="crumbs"><a href="/books">{ t(ctx, "Books") }</a></p>
-				<h1>{ d.Book.Title }</h1>
-				<p class="lead">{ bookByline(d.Book) }</p>
+				<div class="page-head">
+					<div>
+						<h1>{ d.Book.Title }</h1>
+						<p class="lead">{ bookByline(d.Book) }</p>
+					</div>
+					<div class="actions">
+						<a class="btn btn-small" href={ url("/books/%d/edit", d.Book.ID) }>{ t(ctx, "Edit") }</a>
+						if d.CanDelete {
+							<form method="post" action={ url("/books/%d/delete", d.Book.ID) } class="inline" data-confirm={ t(ctx, "Delete this book from the library?") }>
+								@csrfField()
+								<button type="submit" class="btn btn-small btn-danger">{ t(ctx, "Delete") }</button>
+							</form>
+						}
+					</div>
+				</div>
 				<p class="booklink-row">
 					@bookLinks(d.Book)
 					if d.Book.OpenLibraryKey != "" {
@@ -100,15 +113,6 @@ templ BookPage(d BookData) {
 						{ tf(ctx, "Added %s", fmtDate(ctx, d.Book.CreatedAt)) }
 					}
 				</p>
-				<div class="actions">
-					<a class="btn btn-small" href={ url("/books/%d/edit", d.Book.ID) }>{ t(ctx, "Edit") }</a>
-					if d.CanDelete {
-						<form method="post" action={ url("/books/%d/delete", d.Book.ID) } class="inline" data-confirm={ t(ctx, "Delete this book from the library?") }>
-							@csrfField()
-							<button type="submit" class="btn btn-small btn-danger">{ t(ctx, "Delete") }</button>
-						</form>
-					}
-				</div>
 			</div>
 		</div>
 		@memberReviews(d.Reviews)
