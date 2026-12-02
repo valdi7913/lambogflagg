@@ -6,6 +6,7 @@ import (
 	"fmt"
 	neturl "net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/a-h/templ"
@@ -404,4 +405,36 @@ func bookJSON(title, authors string, year int, cover, goodreads, key string) str
 		"goodreads_url": goodreads, "openlibrary_key": key,
 	})
 	return string(b)
+}
+
+// ---- Ratings ----
+
+// averageRating averages the ratings that are set (1–5) and counts them.
+func averageRating(reviews []store.MemberReview) (float64, int) {
+	sum, n := 0, 0
+	for _, r := range reviews {
+		if r.Rating > 0 {
+			sum += r.Rating
+			n++
+		}
+	}
+	if n == 0 {
+		return 0, 0
+	}
+	return float64(sum) / float64(n), n
+}
+
+// fmtRating shows an average with one decimal, using a decimal comma in Icelandic.
+func fmtRating(ctx context.Context, avg float64) string {
+	s := strconv.FormatFloat(avg, 'f', 1, 64)
+	if lang(ctx) == i18n.IS {
+		s = strings.Replace(s, ".", ",", 1)
+	}
+	return s
+}
+
+// starText draws a 1–5 rating as filled and empty stars.
+func starText(n int) string {
+	n = max(0, min(5, n))
+	return strings.Repeat("★", n) + strings.Repeat("☆", 5-n)
 }

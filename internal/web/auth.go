@@ -303,14 +303,23 @@ func (s *Server) reset(w http.ResponseWriter, r *http.Request) error {
 // ---- Own account ----
 
 func (s *Server) mePage(w http.ResponseWriter, r *http.Request) error {
-	return ok(w, r, views.MePage(user(r), "", map[string]string{}))
+	d, err := s.meData(r)
+	if err != nil {
+		return err
+	}
+	return ok(w, r, views.MePage(d))
 }
 
 func (s *Server) updateMe(w http.ResponseWriter, r *http.Request) error {
 	u := user(r)
 	name := formStr(r, "display_name")
 	if name == "" || len([]rune(name)) > 60 {
-		return render(w, r, http.StatusUnprocessableEntity, views.MePage(u, tr(r, "Enter a name (up to 60 characters)."), map[string]string{}))
+		d, err := s.meData(r)
+		if err != nil {
+			return err
+		}
+		d.NameErr = tr(r, "Enter a name (up to 60 characters).")
+		return render(w, r, http.StatusUnprocessableEntity, views.MePage(d))
 	}
 	if name != u.DisplayName {
 		err := s.st.Tx(r.Context(), func(q store.Querier) error {
@@ -336,7 +345,12 @@ func (s *Server) changePassword(w http.ResponseWriter, r *http.Request) error {
 	}
 	pw := validatePassword(r, errs)
 	if len(errs) > 0 {
-		return render(w, r, http.StatusUnprocessableEntity, views.MePage(u, "", errs))
+		d, err := s.meData(r)
+		if err != nil {
+			return err
+		}
+		d.PwErrors = errs
+		return render(w, r, http.StatusUnprocessableEntity, views.MePage(d))
 	}
 	hash, err := hashPassword(pw)
 	if err != nil {

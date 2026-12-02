@@ -136,6 +136,8 @@ func (s *Server) Handler() http.Handler {
 	a("GET /me", s.mePage)
 	a("POST /me", s.updateMe)
 	a("POST /me/password", s.changePassword)
+	a("POST /me/goodreads", s.importGoodreads)
+	a("POST /me/goodreads/delete", s.deleteGoodreads)
 
 	a("GET /books", s.listBooks)
 	a("GET /books/new", s.newBook)
@@ -382,6 +384,11 @@ func (s *Server) csrf(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
+		if r.ContentLength > maxUploadBytes {
+			http.Error(w, tr(r, "That upload is too big. The limit is 10 MB."), http.StatusRequestEntityTooLarge)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes)
 		if origin := r.Header.Get("Origin"); origin != "" && origin != "null" {
 			if u, err := url.Parse(origin); err != nil || u.Host != r.Host {
 				http.Error(w, tr(r, "Cross-site request blocked."), http.StatusForbidden)

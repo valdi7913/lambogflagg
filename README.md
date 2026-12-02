@@ -1,6 +1,6 @@
 # Book Club
 
-A small, private web app for a group of friends to run a book club: keep a shared want-to-read list, plan meetings, suggest books, and vote on what to read next. Ratings stay on Goodreads; every book links there.
+A small, private web app for a group of friends to run a book club: keep a shared want-to-read list, plan meetings, suggest books, and vote on what to read next. Ratings stay on Goodreads; every book links there, and members can import their Goodreads ratings and reviews to show them on each book's page.
 
 Built with Go, [templ](https://templ.guide), [htmx](https://htmx.org), plain CSS and JavaScript, and PostgreSQL.
 
@@ -14,6 +14,15 @@ The app records what your club does; it doesn't make you run the club a certain 
 - **Vote options can be books or free text.** That means you can also vote on themes, dates or places.
 - **Duplicate a vote** to run a runoff or try different rules with the same options.
 - **Everyone is equal.** Any member can add or edit books, meetings and votes. Every change goes into a history log that shows who changed what. Admins can only deactivate accounts and grant admin rights.
+
+## Goodreads ratings
+
+Goodreads has no public API, and it blocks automated requests, so the app doesn't fetch anything from Goodreads. Instead, each member imports their own Goodreads library export (a CSV file) on their account page. The page has step-by-step instructions.
+
+- **Matching:** a rating shows on a club book when the book's Goodreads link has the same Goodreads book ID. If not, it matches by title and the author's last name, because a member may have rated a different edition.
+- **What to import:** all rated books (these also show on books added later), or only books on the want-to-read list.
+- **Importing again** replaces the earlier import. In want-to-read mode, only ratings for want-to-read books are replaced.
+- **Privacy:** private notes in the export are never read. Members can remove their imported ratings at any time.
 
 ## Languages
 
