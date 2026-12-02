@@ -490,9 +490,9 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .rating-summary { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-weight: 600; }
 .rating-summary .stars { font-size: 1.2rem; }
 .member-reviews details > summary { cursor: pointer; color: var(--muted); }
-.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
-.goodreads-import .grid-2 { margin-bottom: 8px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
-.goodreads-remove { margin-top: 14px; }
+.steps { margin: 0 0 18px; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.goodreads-note { margin-top: 18px; }
+.goodreads-remove { margin-top: 6px; }
 
 .history { margin-top: 8px; color: var(--muted); }
 .history > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }

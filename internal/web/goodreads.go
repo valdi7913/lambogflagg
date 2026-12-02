@@ -40,12 +40,12 @@ func (s *Server) importGoodreads(w http.ResponseWriter, r *http.Request) error {
 
 	f, _, err := r.FormFile("file")
 	if err != nil {
-		return fail("Choose your Goodreads export file (a .csv file).")
+		return fail(trKey("Choose your Goodreads export file (a .csv file)."))
 	}
 	defer f.Close()
 	entries, err := goodreads.ParseExport(f)
 	if errors.Is(err, goodreads.ErrNotExport) {
-		return fail("That file doesn't look like a Goodreads export. Export your library again and choose the .csv file.")
+		return fail(trKey("That file doesn't look like a Goodreads export. Export your library again and choose the .csv file."))
 	} else if err != nil {
 		return err
 	}
