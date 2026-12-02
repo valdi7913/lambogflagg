@@ -194,3 +194,14 @@ func TestReceiptFormat(t *testing.T) {
 		t.Fatalf("bad receipt %q", r)
 	}
 }
+
+func TestNormalizePublicBallots(t *testing.T) {
+	s := Settings{PublicBallots: true}.Normalize(Single)
+	if !s.PublicBallots || !s.LiveResults {
+		t.Errorf("public ballots should also show running totals: %+v", s)
+	}
+	s = Settings{PublicBallots: true, Secret: true}.Normalize(Single)
+	if s.PublicBallots {
+		t.Errorf("secret ballots can't also be public: %+v", s)
+	}
+}

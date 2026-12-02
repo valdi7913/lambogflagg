@@ -67,6 +67,7 @@ type Settings struct {
 	Winners      int    `json:"winners,omitempty"`        // how many options this vote picks
 
 	Secret           bool `json:"secret,omitempty"`             // publish ballots without names
+	PublicBallots    bool `json:"public_ballots,omitempty"`     // show ballots with names while voting is open
 	LiveResults      bool `json:"live_results,omitempty"`       // show running totals while open
 	LateNominations  bool `json:"late_nominations,omitempty"`   // allow suggestions after voting opens
 	MaxNominations   int  `json:"max_nominations,omitempty"`    // per member, 0 = unlimited
@@ -95,6 +96,13 @@ func (s Settings) Normalize(m Method) Settings {
 	}
 	if m == Ranked && s.RankedCount != CountBorda {
 		s.RankedCount = CountIRV
+	}
+	if s.Secret {
+		s.PublicBallots = false
+	}
+	if s.PublicBallots {
+		// Anyone can add up visible ballots, so show the totals too.
+		s.LiveResults = true
 	}
 	return s
 }

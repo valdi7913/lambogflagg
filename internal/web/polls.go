@@ -59,7 +59,8 @@ func readRules(r *http.Request) (voting.Method, voting.Settings) {
 	m := voting.Method(r.FormValue("method"))
 	s := voting.Settings{
 		Winners:          formInt(r, "winners"),
-		Secret:           formBool(r, "secret"),
+		Secret:           r.FormValue("ballots") == "secret",
+		PublicBallots:    r.FormValue("ballots") == "public",
 		LiveResults:      formBool(r, "live_results"),
 		LateNominations:  formBool(r, "late_nominations"),
 		MaxNominations:   formInt(r, "max_nominations"),
@@ -75,7 +76,7 @@ func readRules(r *http.Request) (voting.Method, voting.Settings) {
 		s.RankedCount = r.FormValue("ranked_count")
 		s.MaxRanks = formInt(r, "max_ranks")
 	case voting.Informal:
-		s.Secret, s.LiveResults, s.LateNominations, s.NoOwnNominations = false, false, false, false
+		s.Secret, s.PublicBallots, s.LiveResults, s.LateNominations, s.NoOwnNominations = false, false, false, false, false
 	}
 	return m, s.Normalize(m)
 }
@@ -330,12 +331,17 @@ func (s *Server) showPoll(w http.ResponseWriter, r *http.Request) error {
 	}
 
 	closed := p.Status == store.StatusClosed
-	d.ShowResults = p.Method.HasBallots() && (closed || (p.Status == store.StatusVoting && p.Settings.LiveResults))
+	rules := p.Rules()
+	votingOpen := p.Status == store.StatusVoting
+	d.ShowResults = p.Method.HasBallots() && (closed || (votingOpen && rules.LiveResults))
 	if d.ShowResults {
 		d.Result = tally(p, d.Options, ballots)
 	}
-	if closed && p.Method.HasBallots() {
+	d.ShowBallots = p.Method.HasBallots() && (closed || (votingOpen && rules.PublicBallots))
+	if d.ShowBallots {
 		d.Ballots = ballots
+	}
+	if closed && p.Method.HasBallots() {
 		d.CurrentFingerprint = fingerprint(p, d.Options, ballots)
 	}
 	if p.AcceptsNominations() {
@@ -980,7 +986,8 @@ func (s *Server) loadClosedPoll(r *http.Request) (*store.Poll, []*store.PollOpti
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	if p.Status != store.StatusClosed || !p.Method.HasBallots() {
+	public := p.Status == store.StatusClosed || (p.Status == store.StatusVoting && p.Rules().PublicBallots)
+	if !public || !p.Method.HasBallots() {
 		return nil, nil, nil, errStatus(http.StatusForbidden, "Ballots are published when voting closes.")
 	}
 	opts, err := s.st.PollOptions(r.Context(), s.st.Pool, id)

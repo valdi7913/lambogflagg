@@ -50,6 +50,8 @@ func rulesText(ctx context.Context, p *store.Poll) []string {
 	if m.HasBallots() {
 		if s.Secret {
 			out = append(out, t(ctx, "Secret ballots: when voting closes, every ballot is published without names. Each voter gets a receipt code to find their own ballot."))
+		} else if s.PublicBallots {
+			out = append(out, t(ctx, "Public ballots: everyone can see who voted for what, even while voting is open."))
 		} else {
 			out = append(out, t(ctx, "Open ballots: when voting closes, every ballot is published with the voter's name."))
 		}
