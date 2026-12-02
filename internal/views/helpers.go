@@ -12,6 +12,7 @@ import (
 	"github.com/a-h/templ"
 
 	"bookclub/internal/appctx"
+	"bookclub/internal/covers"
 	"bookclub/internal/i18n"
 	"bookclub/internal/openlibrary"
 	"bookclub/internal/store"
@@ -437,4 +438,13 @@ func fmtRating(ctx context.Context, avg float64) string {
 func starText(n int) string {
 	n = max(0, min(5, n))
 	return strings.Repeat("★", n) + strings.Repeat("☆", 5-n)
+}
+
+// coverSrc is the app's own address for a book's cover image. It includes a
+// version of the cover link, so browsers can cache the image for a long time.
+func coverSrc(b *store.Book) string {
+	if b.ID == 0 {
+		return b.CoverURL
+	}
+	return fmt.Sprintf("/covers/%d?v=%s", b.ID, covers.Version(b.CoverURL))
 }

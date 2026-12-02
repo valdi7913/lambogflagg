@@ -24,6 +24,12 @@ Goodreads has no public API, and it blocks automated requests, so the app doesn'
 - **Importing again** replaces the earlier import. In want-to-read mode, only ratings for want-to-read books are replaced.
 - **Privacy:** private notes in the export are never read. Members can remove their imported ratings at any time.
 
+## Book covers
+
+Cover links usually point at Open Library, which delivers images slowly and lets browsers cache them for only a few hours. So the app downloads each cover the first time someone views it, stores it in the database, and serves it from `/covers/<book id>` with a one-year browser cache. When a book's cover link changes, the image gets a new address, and the old image is deleted within an hour.
+
+Downloads accept only JPEG, PNG, GIF and WebP images up to 2 MB, and never connect to private or internal addresses. If a download fails, the browser is sent to the original link, and the app waits 10 minutes before trying that link again.
+
 ## Languages
 
 The app is in English and Icelandic.

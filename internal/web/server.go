@@ -33,6 +33,7 @@ type Server struct {
 	ol         *openlibrary.Client
 	setupToken string
 	limiter    *loginLimiter
+	covers     *coverCache
 	lastActive atomic.Int64 // unix nanos of the last visitor request
 
 	clubMu   sync.RWMutex
@@ -45,6 +46,7 @@ func New(cfg config.Config, st *store.Store) *Server {
 		st:      st,
 		ol:      openlibrary.New(),
 		limiter: newLoginLimiter(),
+		covers:  newCoverCache(),
 	}
 	i18n.Loc = cfg.Location
 	views.AssetVersion = assetVersion()
@@ -144,6 +146,7 @@ func (s *Server) Handler() http.Handler {
 	a("POST /books", s.createBook)
 	a("GET /books/lookup", s.lookupBooks)
 	a("GET /books/{id}", s.showBook)
+	a("GET /covers/{id}", s.bookCover)
 	a("GET /books/{id}/edit", s.editBook)
 	a("POST /books/{id}", s.updateBook)
 	a("POST /books/{id}/wishlist", s.toggleWishlist)
@@ -238,6 +241,9 @@ func (s *Server) RunBackground(ctx context.Context) {
 				if err := s.st.DeleteExpiredSessions(ctx); err != nil {
 					slog.Error("prune sessions", "err", err)
 				}
+				if err := s.st.PruneCoverImages(ctx); err != nil {
+					slog.Error("prune cover images", "err", err)
+				}
 				lastPrune = time.Now()
 			}
 		}
@@ -261,7 +267,7 @@ func logRequests(next http.Handler) http.Handler {
 				http.Error(w, "internal error", http.StatusInternalServerError)
 				return
 			}
-			if !strings.HasPrefix(r.URL.Path, "/static/") {
+			if !strings.HasPrefix(r.URL.Path, "/static/") && !strings.HasPrefix(r.URL.Path, "/covers/") {
 				slog.Info("request", "method", r.Method, "path", r.URL.Path, "status", rec.status, "dur", time.Since(start).Round(time.Millisecond))
 			}
 		}()

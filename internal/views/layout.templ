@@ -158,7 +158,7 @@ templ multiline(text string) {
 
 templ cover(b *store.Book, size string) {
 	if b.CoverURL != "" {
-		<img class={ "cover", "cover-" + size } src={ b.CoverURL } alt="" loading="lazy" referrerpolicy="no-referrer"/>
+		<img class={ "cover", "cover-" + size } src={ coverSrc(b) } alt="" loading="lazy" referrerpolicy="no-referrer"/>
 	} else {
 		<div class={ "cover", "cover-" + size, "cover-placeholder" } aria-hidden="true">{ initials(b.Title) }</div>
 	}
