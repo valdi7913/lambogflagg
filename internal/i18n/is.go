@@ -490,9 +490,15 @@ var is = map[string]string{
 	"Secret ballots: when voting closes, every ballot is published without names. Each voter gets a receipt code to find their own ballot.": "Leynileg kosning: þegar kosningu lýkur er hver seðill birtur nafnlaus. Hver kjósandi fær kvittunarkóða til að finna sinn seðil.",
 	"Open ballots: when voting closes, every ballot is published with the voter's name.":                                                    "Opin kosning: þegar kosningu lýkur er hver seðill birtur með nafni kjósanda.",
 	"Running totals are visible while voting is open.":                                                                                      "Staðan sést á meðan kosning er opin.",
-	"Results are hidden until voting closes.":                                                                                               "Niðurstöður eru faldar þar til kosningu lýkur.",
-	"You can't vote for options you suggested yourself.":                                                                                    "Ekki er hægt að kjósa eigin tillögur.",
-	"Suggestions can still be added after voting opens.":                                                                                    "Enn er hægt að bæta við tillögum eftir að kosning hefst.",
+	"Public ballots: everyone can see who voted for what, even while voting is open.":                                                       "Sýnileg kosning: allir sjá hver kaus hvað, líka á meðan kosning er opin.",
+	"Public ballots": "Sýnileg kosning",
+	"everyone sees who voted for what, even while voting is open": "allir sjá hver kaus hvað, líka á meðan kosning er opin",
+	"Public ballots: everyone can see your ballot and your name.": "Sýnileg kosning: allir sjá seðilinn þinn og nafnið þitt.",
+	"Voting is still open, so ballots can still change.":          "Kosningin er enn opin, svo seðlar geta enn breyst.",
+	"Public vote: every ballot is shown with the voter's name.":   "Sýnileg kosning: hver seðill er sýndur með nafni kjósanda.",
+	"Results are hidden until voting closes.":                     "Niðurstöður eru faldar þar til kosningu lýkur.",
+	"You can't vote for options you suggested yourself.":          "Ekki er hægt að kjósa eigin tillögur.",
+	"Suggestions can still be added after voting opens.":          "Enn er hægt að bæta við tillögum eftir að kosning hefst.",
 
 	// ---- Count explanations ----
 	"There are no options to count.":                                                         "Það eru engir valkostir til að telja.",

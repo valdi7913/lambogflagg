@@ -46,7 +46,8 @@ type PollData struct {
 	Members            []*store.User
 	Voted              map[int64]bool
 	MyBallot           *store.BallotRow
-	Ballots            []*store.BallotRow // only set once results are public
+	Ballots            []*store.BallotRow // only set once ballots are public
+	ShowBallots        bool
 	ShowResults        bool
 	Result             voting.Result
 	CurrentFingerprint string
@@ -163,7 +164,7 @@ templ PollPage(d PollData) {
 				if d.ShowResults {
 					@results(d)
 				}
-				if d.Poll.Status == store.StatusClosed && d.Poll.Method.HasBallots() {
+				if d.ShowBallots {
 					@publishedBallots(d)
 				}
 				if d.Poll.Method == voting.Informal || d.Poll.Status == store.StatusClosed {
@@ -339,6 +340,9 @@ templ ballotForm(d PollData) {
 				<span class="badge badge-ok">{ t(ctx, "Counted") }</span>
 			}
 		</div>
+		if rules.PublicBallots {
+			<p class="muted small">{ t(ctx, "Public ballots: everyone can see your ballot and your name.") }</p>
+		}
 		if d.MyBallot != nil {
 			<div class="receipt">
 				<div>
@@ -614,10 +618,16 @@ templ publishedBallots(d PollData) {
 			<p class="muted small">
 				if rules.Secret {
 					{ t(ctx, "Secret vote: ballots are listed by receipt code, without names, sorted by code.") }
+				} else if rules.PublicBallots {
+					{ t(ctx, "Public vote: every ballot is shown with the voter's name.") }
 				} else {
 					{ t(ctx, "Open vote: every ballot is shown with the voter's name.") }
 				}
-				{ " " + t(ctx, "Anyone can recount these by hand or with the download.") }
+				if d.Poll.Status == store.StatusVoting {
+					{ " " + t(ctx, "Voting is still open, so ballots can still change.") }
+				} else {
+					{ " " + t(ctx, "Anyone can recount these by hand or with the download.") }
+				}
 			</p>
 			<div class="table-scroll">
 				<table class="ballot-table">
@@ -649,6 +659,7 @@ templ publishedBallots(d PollData) {
 				</table>
 			</div>
 		}
+		if d.Poll.Status == store.StatusClosed {
 		<div class="fingerprint">
 			if d.Poll.Fingerprint == "" {
 				<p class="muted small">{ t(ctx, "No fingerprint was recorded for this vote.") }</p>
@@ -664,6 +675,7 @@ templ publishedBallots(d PollData) {
 				<p class="muted small">{ t(ctx, "Recorded:") } <code class="hash">{ d.Poll.Fingerprint }</code><br/>{ t(ctx, "Now:") } <code class="hash">{ d.CurrentFingerprint }</code></p>
 			}
 		</div>
+		}
 	</section>
 }
 
@@ -846,11 +858,15 @@ templ PollFormPage(d PollFormData) {
 					</div>
 					<div class="radio-row">
 						<label class="check">
-							<input type="radio" name="secret" value="0" checked?={ !s.Secret }/>
+							<input type="radio" name="ballots" value="open" checked?={ !s.Secret && !s.PublicBallots }/>
 							<span><strong>{ t(ctx, "Open ballots") }</strong> — { t(ctx, "published with names when voting closes") }</span>
 						</label>
 						<label class="check">
-							<input type="radio" name="secret" value="1" checked?={ s.Secret }/>
+							<input type="radio" name="ballots" value="public" checked?={ s.PublicBallots && !s.Secret }/>
+							<span><strong>{ t(ctx, "Public ballots") }</strong> — { t(ctx, "everyone sees who voted for what, even while voting is open") }</span>
+						</label>
+						<label class="check">
+							<input type="radio" name="ballots" value="secret" checked?={ s.Secret }/>
 							<span><strong>{ t(ctx, "Secret ballots") }</strong> — { t(ctx, "published without names; each voter gets a receipt code") }</span>
 						</label>
 					</div>
