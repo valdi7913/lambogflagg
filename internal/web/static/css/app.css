@@ -470,6 +470,16 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
 .comment-meta time { color: var(--muted); font-size: 0.85rem; }
 .comment-actions { display: flex; gap: 14px; }
 
+/* ---- Goodreads ratings ---- */
+.member-reviews, .goodreads-import { margin-bottom: 20px; }
+.stars { color: var(--accent); letter-spacing: 1px; white-space: nowrap; }
+.rating-summary { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-weight: 600; }
+.rating-summary .stars { font-size: 1.2rem; }
+.member-reviews details > summary { cursor: pointer; color: var(--muted); }
+.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.goodreads-import .grid-2 { margin-bottom: 8px; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+.goodreads-remove { margin-top: 14px; }
+
 .history { margin-top: 8px; color: var(--muted); }
 .history > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .history[open] { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 20px 20px; color: var(--text); }

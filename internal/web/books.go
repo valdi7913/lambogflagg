@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"time"
 
+	"bookclub/internal/goodreads"
 	"bookclub/internal/store"
 	"bookclub/internal/views"
 )
@@ -191,6 +192,9 @@ func (s *Server) showBook(w http.ResponseWriter, r *http.Request) error {
 		return err
 	}
 	d := views.BookData{Book: b}
+	if d.Reviews, err = s.st.BookReviews(ctx, id, goodreads.BookID(b.GoodreadsURL)); err != nil {
+		return err
+	}
 	if d.Meetings, err = s.st.BookMeetings(ctx, id); err != nil {
 		return err
 	}

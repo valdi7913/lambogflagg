@@ -71,6 +71,7 @@ type BookData struct {
 	Nominations []store.BookNomination
 	Comments    CommentsData
 	History     []store.Activity
+	Reviews     []store.MemberReview
 	CanDelete   bool
 }
 
@@ -110,6 +111,7 @@ templ BookPage(d BookData) {
 				</div>
 			</div>
 		</div>
+		@memberReviews(d.Reviews)
 		<div class="grid-2">
 			<section class="card">
 				<h2>{ t(ctx, "Meetings") }</h2>
@@ -319,4 +321,56 @@ templ LookupResults(results []openlibrary.Result, errMsg string, query string) {
 			}
 		</ul>
 	}
+}
+
+templ memberReviews(reviews []store.MemberReview) {
+	<section class="card member-reviews" id="ratings">
+		<h2>{ t(ctx, "Members' ratings") }</h2>
+		if avg, n := averageRating(reviews); n > 0 {
+			<p class="rating-summary">
+				@stars(int(avg + 0.5))
+				<span>{ tf(ctx, "%s average", fmtRating(ctx, avg)) }</span>
+				<span class="muted small">{ tn(ctx, n, "%d rating", "%d ratings") }</span>
+			</p>
+		}
+		if len(reviews) == 0 {
+			<p class="muted">
+				{ t(ctx, "No member has imported a rating for this book yet.") }
+				<a href="/me#goodreads">{ t(ctx, "Import your Goodreads ratings") }</a>
+			</p>
+		} else {
+			<ul class="comment-list">
+				for _, rv := range reviews {
+					<li class="comment">
+						<div class="comment-meta">
+							<strong>{ rv.Name }</strong>
+							if rv.Rating > 0 {
+								@stars(rv.Rating)
+							}
+							if rv.DateRead != nil {
+								<span class="muted small">{ tf(ctx, "read %s", fmtDate(ctx, *rv.DateRead)) }</span>
+							}
+						</div>
+						if rv.Review != "" {
+							if rv.Spoiler {
+								<details>
+									<summary class="small">{ t(ctx, "Review contains spoilers. Show it") }</summary>
+									<div class="prose">{ rv.Review }</div>
+								</details>
+							} else {
+								<div class="prose">{ rv.Review }</div>
+							}
+						}
+					</li>
+				}
+			</ul>
+			<p class="muted small"><a href="/me#goodreads">{ t(ctx, "Import your Goodreads ratings") }</a></p>
+		}
+	</section>
+}
+
+templ stars(n int) {
+	<span class="stars" role="img" aria-label={ tf(ctx, "%d of 5 stars", n) } title={ tf(ctx, "%d of 5 stars", n) }>
+		{ starText(n) }
+	</span>
 }
