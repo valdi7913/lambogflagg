@@ -26,7 +26,7 @@ templ MembersPage(d MembersData) {
 				</div>
 			</div>
 		}
-		<div class="grid-2">
+		<div class="grid-2 align-start">
 			<section class="card">
 				<h2>{ tf(ctx, "Club members (%d)", activeCount(d.Members)) }</h2>
 				<ul class="member-list">
@@ -178,9 +178,11 @@ type ActivityData struct {
 templ ActivityPage(d ActivityData) {
 	@Layout(t(ctx, "History")) {
 		<div class="page-head">
-			<h1>{ t(ctx, "History") }</h1>
+			<div>
+				<h1>{ t(ctx, "History") }</h1>
+				<p class="lead">{ t(ctx, "Everything anyone has added, changed or deleted, newest first.") }</p>
+			</div>
 		</div>
-		<p class="muted">{ t(ctx, "Everything anyone has added, changed or deleted, newest first.") }</p>
 		<section class="card">
 			@activityList(d.Items, true)
 			if d.NextBefore > 0 {

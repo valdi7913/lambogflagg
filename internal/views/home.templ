@@ -23,26 +23,24 @@ templ HomePage(d HomeData) {
 		</div>
 		<div class="home-grid">
 			<div class="stack-lg">
-				<section>
+				<section class="card">
 					<h2>{ t(ctx, "Next up") }</h2>
 					if len(d.Upcoming) == 0 {
-						<div class="card empty">
-							<p>{ t(ctx, "No upcoming meetings.") } <a href="/meetings/new">{ t(ctx, "Plan one") }</a>.</p>
-						</div>
+						<p class="muted">{ t(ctx, "No upcoming meetings.") } <a href="/meetings/new">{ t(ctx, "Plan one") }</a>.</p>
 					} else {
-						for _, m := range d.Upcoming {
-							@meetingCard(m)
-						}
+						<div class="card-list">
+							for _, m := range d.Upcoming {
+								@meetingCard(m)
+							}
+						</div>
 					}
 				</section>
-				<section>
+				<section class="card">
 					<h2>{ t(ctx, "Open votes") }</h2>
 					if len(d.OpenPolls) == 0 {
-						<div class="card empty">
-							<p>{ t(ctx, "No votes running.") } <a href="/polls/new">{ t(ctx, "Start one") }</a> { t(ctx, "when it's time to pick the next book.") }</p>
-						</div>
+						<p class="muted">{ t(ctx, "No votes running.") } <a href="/polls/new">{ t(ctx, "Start one") }</a> { t(ctx, "when it's time to pick the next book.") }</p>
 					} else {
-						<div class="stack">
+						<div class="card-list">
 							for _, p := range d.OpenPolls {
 								@pollRow(p, d.Voted[p.ID])
 							}
@@ -50,9 +48,11 @@ templ HomePage(d HomeData) {
 					}
 				</section>
 				if d.LastMeeting != nil {
-					<section>
+					<section class="card">
 						<h2>{ t(ctx, "Last meeting") }</h2>
-						@meetingCard(d.LastMeeting)
+						<div class="card-list">
+							@meetingCard(d.LastMeeting)
+						</div>
 					</section>
 				}
 			</div>
