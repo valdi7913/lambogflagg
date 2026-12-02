@@ -385,6 +385,12 @@ legend { padding: 0; margin-bottom: 8px; }
 .poll-row:hover { border-color: var(--accent); color: var(--text); }
 .poll-row-badges { display: flex; gap: 6px; flex-wrap: wrap; }
 
+/* Meetings and votes listed inside a card (home page): plain rows split by
+   a line instead of cards inside a card. */
+.card .card-list > .card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.card .card-list > .card + .card { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
+.card .card-list > .poll-row:hover strong { color: var(--accent); }
+
 .phase-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; }
 .phases { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; counter-reset: phase; flex-wrap: wrap; }
 .phases li {
